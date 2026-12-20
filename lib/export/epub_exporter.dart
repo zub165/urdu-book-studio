@@ -83,7 +83,7 @@ class EpubExporter extends BookExporter {
     final items = StringBuffer();
     for (var i = 0; i < book.allChapters.length; i++) {
       items.write('<li><a href="chapter_${i + 1}.xhtml">'
-          '${xmlEscape(book.allChapters[i].title)}</a></li>');
+          '${xmlEscape(displayChapterTitle(book, book.allChapters[i], index: i))}</a></li>');
     }
     final lang = book.languageCode;
     final dir = book.isRtl ? 'rtl' : 'ltr';
@@ -100,14 +100,15 @@ class EpubExporter extends BookExporter {
     final chapter = book.allChapters[index];
     final lang = book.languageCode;
     final dir = book.isRtl ? 'rtl' : 'ltr';
+    final title = displayChapterTitle(book, chapter, index: index);
     final body = StringBuffer()
-      ..write('<h1>${xmlEscape(chapter.title)}</h1>\n');
+      ..write('<h1>${xmlEscape(title)}</h1>\n');
     for (final block in chapter.blocks) {
       body.writeln(blockToHtml(block, lang));
     }
     return '<?xml version="1.0" encoding="utf-8"?>\n'
         '<html xmlns="http://www.w3.org/1999/xhtml" lang="$lang" xml:lang="$lang" dir="$dir">\n'
-        '<head><meta charset="utf-8"/><title>${xmlEscape(chapter.title)}</title>'
+        '<head><meta charset="utf-8"/><title>${xmlEscape(title)}</title>'
         '<link rel="stylesheet" type="text/css" href="style.css"/></head>\n'
         '<body dir="$dir">\n$body</body>\n</html>';
   }

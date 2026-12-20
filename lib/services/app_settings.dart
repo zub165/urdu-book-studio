@@ -114,7 +114,11 @@ class AppSettingsStore {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
     if (raw == null || raw.isEmpty) return const AppSettings();
-    return AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    try {
+      return AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return const AppSettings();
+    }
   }
 
   Future<void> save(AppSettings settings) async {

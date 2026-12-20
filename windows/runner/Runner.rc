@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.urdubookstudio" "\0"
+            VALUE "CompanyName", "Innovators Generation" "\0"
             VALUE "FileDescription", "urdu_book_studio" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "urdu_book_studio" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.urdubookstudio. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Innovators Generation. All rights reserved." "\0"
             VALUE "OriginalFilename", "urdu_book_studio.exe" "\0"
             VALUE "ProductName", "urdu_book_studio" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

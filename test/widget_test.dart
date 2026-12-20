@@ -25,6 +25,37 @@ void main() {
     }
   });
 
+  test('media insertion uses the chosen block or appends to the end', () {
+    expect(insertionIndexFor(null, 3), 3);
+    expect(insertionIndexFor(0, 3), 1);
+    expect(insertionIndexFor(1, 3), 2);
+    expect(insertionIndexFor(5, 3), 3);
+  });
+
+  testWidgets('library never shows a spinner and settings link legal pages',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'urdu_book_studio.books.v1': 'not json',
+    });
+    await tester.pumpWidget(UrduBookStudioApp(
+      controller: AppSettingsController(const AppSettings()),
+    ));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.textContaining('Could not load your library'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+        find.text('Delete all data on this device'), 100,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('Support'), findsOneWidget);
+    expect(find.text('How to delete your data'), findsOneWidget);
+    expect(LegalUrls.privacy, startsWith('https://'));
+  });
+
   testWidgets('library screen starts empty', (WidgetTester tester) async {
     await tester.pumpWidget(UrduBookStudioApp(
       controller: AppSettingsController(const AppSettings()),
@@ -106,7 +137,8 @@ void main() {
     expect(find.text('API key'), findsWidgets);
   });
 
-  testWidgets('can create a book and open the editor', (WidgetTester tester) async {
+  testWidgets('can create a book and open the editor',
+      (WidgetTester tester) async {
     await tester.pumpWidget(UrduBookStudioApp(
       controller: AppSettingsController(const AppSettings()),
     ));
@@ -115,10 +147,12 @@ void main() {
     await tester.tap(find.text('New book'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextField),
-      ).first,
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextField),
+          )
+          .first,
       'Test Book',
     );
     await tester.tap(find.text('Create'));
@@ -135,7 +169,8 @@ void main() {
 
   testWidgets('size slider changes the active block font size',
       (WidgetTester tester) async {
-    final book = Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
     await tester.pumpWidget(MaterialApp(
       home: ChapterEditor(
         book: book,
@@ -147,10 +182,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final toolbar = find.byType(FontToolbar).first;
-    final sizeSlider = find.descendant(
-      of: toolbar,
-      matching: find.byType(Slider),
-    ).first;
+    final sizeSlider = find
+        .descendant(
+          of: toolbar,
+          matching: find.byType(Slider),
+        )
+        .first;
     final slider = tester.widget<Slider>(sizeSlider);
     expect(slider.onChanged, isNotNull);
     slider.onChanged!(28);
@@ -160,9 +197,75 @@ void main() {
     expect(find.text('Size 28'), findsWidgets);
   });
 
+  testWidgets('paragraph spacing slider updates the active block',
+      (WidgetTester tester) async {
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    await tester.pumpWidget(MaterialApp(
+      home: ChapterEditor(
+        book: book,
+        chapter: book.chapters.first,
+        chapters: book.chapters,
+        onChanged: () {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final row = find
+        .ancestor(
+          of: find.text('Paragraph 8 pt'),
+          matching: find.byType(Row),
+        )
+        .first;
+    final slider = find.descendant(of: row, matching: find.byType(Slider));
+    tester.widget<Slider>(slider).onChanged!(16);
+    await tester.pumpAndSettle();
+
+    expect(book.chapters.first.blocks.first.paragraphSpacing, 16);
+    expect(find.text('Paragraph 16 pt'), findsOneWidget);
+  });
+
+  testWidgets('media blocks render in the editor and preview',
+      (WidgetTester tester) async {
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    book.chapters.first.blocks.first.media = BlockMedia.image(
+      base64:
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=',
+      fileName: 'sample.png',
+    );
+    book.chapters.first.blocks.add(Block(
+      text: 'Lesson',
+      media: BlockMedia.video('https://example.com/video'),
+    ));
+    book.chapters.first.blocks.add(Block(
+      text: 'Episode',
+      media: BlockMedia.audio(
+        base64: 'SUQzAwAAAAA=',
+        fileName: 'episode.mp3',
+      ),
+    ));
+    await tester.pumpWidget(MaterialApp(
+      home: ChapterEditor(
+        book: book,
+        chapter: book.chapters.first,
+        chapters: book.chapters,
+        onChanged: () {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsWidgets);
+    expect(find.text('Lesson'), findsWidgets);
+    expect(find.byIcon(Icons.play_circle_fill), findsWidgets);
+    expect(find.byIcon(Icons.audiotrack), findsWidgets);
+    expect(find.text('Episode'), findsWidgets);
+  });
+
   testWidgets('font toolbar updates the block and Format tab reflects it',
       (WidgetTester tester) async {
-    final book = Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
     await tester.pumpWidget(MaterialApp(
       home: ChapterEditor(
         book: book,
@@ -190,14 +293,17 @@ void main() {
       matching: find.byType(DropdownButtonFormField<String>),
     );
     expect(
-      tester.widget<DropdownButtonFormField<String>>(formatDropdown).initialValue,
+      tester
+          .widget<DropdownButtonFormField<String>>(formatDropdown)
+          .initialValue,
       'Noto Naskh Arabic',
     );
   });
 
   testWidgets('alignment controls update the active block',
       (WidgetTester tester) async {
-    final book = Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
     await tester.pumpWidget(MaterialApp(
       home: ChapterEditor(
         book: book,
@@ -228,7 +334,8 @@ void main() {
 
   testWidgets('editor shows live word and character counts',
       (WidgetTester tester) async {
-    final book = Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
     await tester.pumpWidget(MaterialApp(
       home: ChapterEditor(
         book: book,
@@ -247,7 +354,8 @@ void main() {
 
   testWidgets('selecting a template restyles every chapter',
       (WidgetTester tester) async {
-    final book = Book.create(title: 'Book', author: 'Author', languageCode: 'en');
+    final book =
+        Book.create(title: 'Book', author: 'Author', languageCode: 'en');
     final second = Chapter(title: 'Chapter 2', blocks: [Block(text: 'Second')]);
     book.chapters.add(second);
     await tester.pumpWidget(MaterialApp(

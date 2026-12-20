@@ -152,6 +152,74 @@ void main() {
       expect(restored.color, 0xFF123456);
     });
 
+    test('image and video blocks round-trip in JSON', () async {
+      final book = sampleBook();
+      book.chapters.first.blocks[1].media = BlockMedia.image(
+        base64: 'iVBORw0KGgo=',
+        fileName: 'cover.png',
+      );
+      book.chapters.first.blocks.add(Block(
+        text: 'Lesson',
+        media: BlockMedia.video('https://example.com/video'),
+      ));
+      final restored = await const BookImporter(languageCode: 'ur').import(
+        await JsonExporter().export(book),
+        'book.json',
+      );
+      final blocks = restored.chapters.first.blocks;
+      expect(blocks[1].media?.isImage, isTrue);
+      expect(blocks[1].media?.fileName, 'cover.png');
+      expect(blocks[2].media?.isVideo, isTrue);
+      expect(blocks[2].media?.url, 'https://example.com/video');
+    });
+
+    test('HTML export embeds images and links videos', () {
+      final book = sampleBook();
+      book.chapters.first.blocks[1].media = BlockMedia.image(
+        base64: 'iVBORw0KGgo=',
+        fileName: 'cover.png',
+      );
+      book.chapters.first.blocks.add(Block(
+        text: 'Lesson',
+        media: BlockMedia.video('https://example.com/video'),
+      ));
+      final html = bookToHtml(book);
+      expect(html, contains('<img src="data:image/png;base64,iVBORw0KGgo="'));
+      expect(html, contains('href="https://example.com/video"'));
+    });
+
+    test('audio blocks round-trip in JSON and export as playable HTML', () async {
+      final book = sampleBook();
+      book.chapters.first.blocks.add(Block(
+        text: ' podcast',
+        media: BlockMedia.audio(
+          base64: 'SUQzAwAAAAA=',
+          fileName: 'episode.mp3',
+        ),
+      ));
+      final restored = await const BookImporter(languageCode: 'ur').import(
+        await JsonExporter().export(book),
+        'book.json',
+      );
+      final audio = restored.chapters.first.blocks.last.media;
+      expect(audio?.isAudio, isTrue);
+      expect(audio?.fileName, 'episode.mp3');
+      expect(bookToHtml(book), contains('<audio controls src="data:audio/mpeg;base64,SUQzAwAAAAA=">'));
+    });
+
+    test('unnamed chapters show Chapter N instead of repeating the book title', () async {
+      final book = Book.create(title: 'My Book', author: 'Author', languageCode: 'en');
+      book.chapters.first.title = book.title;
+      expect(displayChapterTitle(book, book.chapters.first), 'Chapter 1');
+
+      final urdu = Book.create(title: 'اردو کتاب', author: 'ملک', languageCode: 'ur');
+      urdu.chapters.first.title = urdu.title;
+      expect(displayChapterTitle(urdu, urdu.chapters.first), 'باب ۱');
+
+      final html = bookToHtml(book);
+      expect(html, contains('<h1>Chapter 1</h1>'));
+    });
+
     test('legacy centered blocks keep center alignment', () {
       final block = Block.fromJson({'type': 'centered', 'text': 'Centered'});
       expect(block.alignment, BlockAlignment.center);

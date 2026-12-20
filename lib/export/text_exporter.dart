@@ -22,12 +22,14 @@ class TxtExporter extends BookExporter {
 
   static String buildPlainText(Book book) {
     final out = StringBuffer();
-    for (final chapter in book.allChapters) {
-      out.writeln(chapter.title);
+    for (var i = 0; i < book.allChapters.length; i++) {
+      final chapter = book.allChapters[i];
+      out.writeln(displayChapterTitle(book, chapter, index: i));
       out.writeln();
       for (final block in chapter.blocks) {
-        if (block.text.trim().isEmpty) continue;
-        out.writeln(block.text);
+        final text = exportBlockText(block).trim();
+        if (text.isEmpty) continue;
+        out.writeln(text);
         out.writeln();
       }
     }
@@ -52,10 +54,11 @@ class MarkdownExporter extends BookExporter {
   static String buildMarkdown(Book book) {
     final lang = book.languageCode;
     final out = StringBuffer();
-    for (final chapter in book.allChapters) {
-      out.writeln('## ${chapter.title}\n');
+    for (var i = 0; i < book.allChapters.length; i++) {
+      final chapter = book.allChapters[i];
+      out.writeln('## ${displayChapterTitle(book, chapter, index: i)}\n');
       for (final block in chapter.blocks) {
-        final text = block.text.trim();
+        final text = exportBlockText(block).trim();
         if (text.isEmpty) continue;
         final prefix = switch (block.type) {
           BlockType.heading1 => '# ',

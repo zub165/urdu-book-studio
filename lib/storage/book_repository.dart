@@ -17,6 +17,15 @@ class BookRepository {
     return list.map((e) => Book.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Removes every book and app preference stored on this device. The web
+  /// paywall unlock is kept so a paid browser stays unlocked.
+  Future<void> deleteAllLocalData() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in prefs.getKeys().toList()) {
+      if (key.startsWith('urdu_book_studio.')) await prefs.remove(key);
+    }
+  }
+
   Future<void> saveAll(List<Book> books) async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(books.map((b) => b.toJson()).toList());

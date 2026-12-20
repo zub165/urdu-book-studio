@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 import '../book/book_screen.dart';
@@ -41,12 +42,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _load() async {
-    final books = await _repo.loadAll();
+    List<Book> books = [];
+    String? error;
+    try {
+      books = await _repo.loadAll().timeout(const Duration(seconds: 15));
+    } catch (e) {
+      error = 'Could not load your library: $e';
+    }
     if (!mounted) return;
     setState(() {
       _books = books;
       _loading = false;
     });
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   Future<void> _persist() => _repo.saveAll(_books);
@@ -157,8 +167,39 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _openSettings() async {
     await showDialog<void>(
       context: context,
-      builder: (_) => const _AppSettingsDialog(),
+      builder: (_) => _AppSettingsDialog(onDeleteAll: _deleteAllData),
     );
+  }
+
+  Future<void> _deleteAllData() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete all data?'),
+        content: const Text(
+            'This permanently removes every book, chapter, AI setting and preference stored on this device. Export any book you want to keep first.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete everything'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final settings = AppSettingsScope.of(context);
+    await _repo.deleteAllLocalData();
+    settings.update(const AppSettings());
+    if (!mounted) return;
+    setState(() {
+      _books = [];
+      _lastDeleted = null;
+    });
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('All local data deleted.')));
   }
 
   @override
@@ -181,18 +222,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
       }
     });
 
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.appName),
+        title: Text(s.appName, overflow: TextOverflow.ellipsis),
         actions: [
-          FilledButton.icon(onPressed: _createBook, icon: const Icon(Icons.add), label: Text(s.newBook)),
-          const SizedBox(width: 8),
-          OutlinedButton.icon(onPressed: _importBook, icon: const Icon(Icons.file_upload_outlined), label: Text(s.importFile)),
+          if (compact)
+            IconButton(tooltip: s.importFile, onPressed: _importBook, icon: const Icon(Icons.file_upload_outlined))
+          else ...[
+            FilledButton.icon(onPressed: _createBook, icon: const Icon(Icons.add), label: Text(s.newBook)),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(onPressed: _importBook, icon: const Icon(Icons.file_upload_outlined), label: Text(s.importFile)),
+          ],
           IconButton(tooltip: s.settings, icon: const Icon(Icons.settings_outlined), onPressed: _openSettings),
           const SizedBox(width: 8),
         ],
       ),
-      body: Container(
+      body: SafeArea(top: false, child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -225,7 +271,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Align(
+                      alignment: Alignment.topCenter,
+                      child: LinearProgressIndicator(minHeight: 3),
+                    )
                   : visible.isEmpty
                       ? Center(
                           child: Column(
@@ -305,7 +354,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ],
         ),
-      ),
+      )),
       floatingActionButton: MediaQuery.sizeOf(context).width < 700
           ? FloatingActionButton(onPressed: _createBook, tooltip: s.newBook, child: const Icon(Icons.add))
           : null,
@@ -431,7 +480,16 @@ class _NewBookDialogState extends State<_NewBookDialog> {
 }
 
 class _AppSettingsDialog extends StatelessWidget {
-  const _AppSettingsDialog();
+  final Future<void> Function() onDeleteAll;
+  const _AppSettingsDialog({required this.onDeleteAll});
+
+  Future<void> _open(BuildContext context, String url) async {
+    final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)
+        .catchError((_) => false);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Open $url in your browser.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -497,6 +555,36 @@ class _AppSettingsDialog extends StatelessWidget {
                 onChanged: (v) {
                   if (v != null) controller.update(settings.copyWith(localeCode: v));
                 },
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1),
+              const SizedBox(height: 8),
+              Text('Legal & support', style: Theme.of(context).textTheme.titleSmall),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: const Text('Privacy policy'),
+                onTap: () => _open(context, LegalUrls.privacy),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.support_agent),
+                title: const Text('Support'),
+                subtitle: const Text(LegalUrls.contactEmail),
+                onTap: () => _open(context, LegalUrls.support),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.info_outline),
+                title: const Text('How to delete your data'),
+                onTap: () => _open(context, LegalUrls.delete),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.delete_forever, color: Theme.of(context).colorScheme.error),
+                title: Text('Delete all data on this device',
+                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                onTap: onDeleteAll,
               ),
             ],
           ),

@@ -274,7 +274,7 @@ class _BookScreenState extends State<BookScreen> with SingleTickerProviderStateM
         return ListTile(
           key: ValueKey(c.id),
           leading: const Icon(Icons.drag_handle),
-          title: Text(c.title),
+          title: Text(displayChapterTitle(book, c, index: book.allChapters.indexOf(c))),
           subtitle: Text('${c.blocks.length} blocks'),
           onTap: () => _openChapter(c),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -312,18 +312,18 @@ class _BookScreenState extends State<BookScreen> with SingleTickerProviderStateM
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if (chapter != null)
-            FilledButton.icon(onPressed: () => _openChapter(chapter), icon: const Icon(Icons.edit), label: Text('Open "${chapter.title}"')),
+            FilledButton.icon(onPressed: () => _openChapter(chapter), icon: const Icon(Icons.edit), label: Text('Open "${displayChapterTitle(book, chapter)}"')),
           OutlinedButton.icon(onPressed: _addChapter, icon: const Icon(Icons.add), label: const Text('Add chapter')),
         ]),
       ])),
       _sectionCard('Quick chapter access', Column(children: [
-        for (final c in book.allChapters.take(20))
+        for (var i = 0; i < book.allChapters.take(20).length; i++)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(c.title),
-            subtitle: Text('${c.blocks.length} blocks'),
+            title: Text(displayChapterTitle(book, book.allChapters[i], index: i)),
+            subtitle: Text('${book.allChapters[i].blocks.length} blocks'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => _openChapter(c),
+            onTap: () => _openChapter(book.allChapters[i]),
           ),
       ])),
     ]);

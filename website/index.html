@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="theme-color" content="#012e3a">
+<meta name="description" content="Book Writer & Publisher — write, format and publish Urdu and multilingual books with Nastaliq fonts, live preview and export to DOCX, PDF and EPUB.">
+<title>Book Writer &amp; Publisher — Urdu &amp; multilingual book studio</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{--primary:#012e3a;--primary2:#0b4f5f;--accent:#f6b93b;--bg:#faf3e6;--card:#fff;--text:#1d2a30;--muted:#5b6b72;--border:rgba(1,46,58,.12)}
+@media (prefers-color-scheme:dark){:root{--bg:#071a20;--card:#0e2a33;--text:#eef3f4;--muted:#9fb3b9;--border:rgba(255,255,255,.1)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:inherit}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none}
+nav img{width:36px;height:36px;border-radius:9px}nav .links a{margin-left:16px;text-decoration:none;color:var(--muted);font-weight:600}
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border-radius:28px;padding:56px 32px;margin:8px 0 40px;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+.hero h1{font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1;margin:0 0 14px;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:1.15rem;opacity:.92;margin:0 0 22px}.urdu{font-size:1.6rem;direction:rtl;opacity:.95;margin-bottom:14px}
+.badge{display:inline-block;background:rgba(246,185,59,.18);color:var(--accent);border:1px solid rgba(246,185,59,.5);padding:4px 12px;border-radius:999px;font-weight:700;font-size:.85rem;margin-bottom:16px}
+.cta{display:inline-block;padding:14px 26px;border-radius:14px;font-weight:800;text-decoration:none;margin:4px 8px 4px 0}
+.cta.main{background:var(--accent);color:#1b1300}.cta.ghost{border:1.5px solid rgba(255,255,255,.6);color:#fff}
+.hero img{width:100%;max-width:340px;justify-self:center;border-radius:36px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+section{margin:56px 0}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:0 0 8px}.lead{color:var(--muted);margin:0 0 24px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;transition:transform .2s,box-shadow .2s;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.1)}
+.card .ic{font-size:1.8rem}.card h3{margin:8px 0 6px;font-size:1.1rem}.card p{margin:0;color:var(--muted);font-size:.95rem}
+.tag{position:absolute;top:14px;right:14px;background:var(--accent);color:#1b1300;font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:999px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px 22px 22px 70px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800}
+.plat{display:flex;flex-wrap:wrap;gap:12px}.plat span{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-weight:700}
+footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{margin-right:14px;text-decoration:none}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding:40px 22px}.hero img{max-width:200px}nav .links{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="index.html"><img src="favicon.png" alt="">Book Writer &amp; Publisher</a>
+    <div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="support.html">Support</a><a href="pay.html">Web app</a></div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="badge">Version 1.0.2</span>
+      <div class="urdu">اردو میں کتاب لکھیں اور شائع کریں</div>
+      <h1>Write and publish books in Urdu and 15+ languages</h1>
+      <p>A complete book studio with true right-to-left Nastaliq typesetting, live page preview, and one-tap export to Word, PDF and EPUB for Kindle and print.</p>
+      <a class="cta main" href="pay.html">Launch Web App</a>
+      <a class="cta ghost" href="#features">See features</a>
+      <a class="cta ghost" href="privacy.html">Privacy</a>
+    </div>
+    <img src="favicon.png" alt="Book Writer &amp; Publisher app icon">
+  </header>
+
+  <section>
+    <h2>Your manuscript, beautifully typeset</h2>
+    <p class="lead">Book Writer &amp; Publisher is for authors, poets, teachers and publishers who write in Urdu, Arabic, Persian, Hindi, English and more. Your books are stored on your own device — nothing is uploaded unless you choose an AI action or export a file.</p>
+  </section>
+
+  <section id="features">
+    <h2>Everything from first draft to published book</h2>
+    <p class="lead">Eight guided steps: My Books, Outline, Write, Review, Layout, Cover &amp; Details, Preview, and Export &amp; Publish.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">Popular</span><div class="ic">✒️</div><h3>True Urdu RTL writing</h3><p>Bundled Noto Nastaliq Urdu and Naskh fonts, automatic right-to-left paragraphs, mixed Urdu + English lines, and an on-screen Urdu keyboard with vowel marks.</p></div>
+      <div class="card"><div class="ic">🔤</div><h3>Rich formatting</h3><p>Font, size, weight, colour, line and letter spacing, alignment and headings — per paragraph, per chapter, or across the whole book.</p></div>
+      <div class="card"><div class="ic">🎨</div><h3>Book templates</h3><p>Classic, Urdu Nastaliq, Naskh, Sepia and Night templates restyle every chapter in one tap.</p></div>
+      <div class="card"><div class="ic">👁️</div><h3>Live page preview</h3><p>See pages exactly as readers will, with margins, page size, page numbers and table of contents.</p></div>
+      <div class="card"><span class="tag">Popular</span><div class="ic">📤</div><h3>Export anywhere</h3><p>DOCX, PDF (with proper Urdu shaping), EPUB 3, RTF, HTML, Markdown and plain text. EPUB/DOCX upload straight to Kindle Direct Publishing.</p></div>
+      <div class="card"><div class="ic">📥</div><h3>Import existing work</h3><p>Bring in Word (DOCX), text, Markdown and RTF files and keep writing.</p></div>
+      <div class="card"><span class="tag">New</span><div class="ic">🤖</div><h3>AI writing help</h3><p>Translate passages, suggest chapter outlines and headings using our server or your own Gemini/OpenAI key.</p></div>
+      <div class="card"><div class="ic">🖼️</div><h3>Images, audio &amp; video</h3><p>Insert illustrations, audio clips and video links with captions into any chapter.</p></div>
+      <div class="card"><div class="ic">📝</div><h3>Review &amp; snapshots</h3><p>Leave comments, save snapshots of your manuscript and restore earlier versions.</p></div>
+      <div class="card"><div class="ic">📚</div><h3>Library management</h3><p>Search, sort and filter books by language; duplicate, edit details or move to trash with undo.</p></div>
+      <div class="card"><div class="ic">🔎</div><h3>Find, replace &amp; counts</h3><p>Find and replace across chapters with live word and character counts.</p></div>
+      <div class="card"><div class="ic">🌗</div><h3>Themes &amp; app language</h3><p>Light, dark and sepia appearance, accent colours, and an app interface in English, اردو and more.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><h3>Create a book</h3>Pick the book language — Urdu sets Nastaliq and right-to-left automatically.</div>
+      <div class="step"><h3>Write &amp; format</h3>Draft chapters, apply a template, and fine-tune fonts and spacing.</div>
+      <div class="step"><h3>Preview pages</h3>Check layout, cover and table of contents in the live preview.</div>
+      <div class="step"><h3>Export &amp; publish</h3>Save DOCX, PDF or EPUB and share, print, or upload to Kindle.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Available on</h2>
+    <div class="plat"><span>🌐 Web</span><span>🤖 Android</span><span>🍎 iPhone &amp; iPad</span><span>💻 macOS</span><span>🪟 Windows</span><span>🐧 Linux</span></div>
+  </section>
+
+  <footer>
+    <div><a href="index.html">Home</a><a href="pay.html">Web app</a><a href="privacy.html">Privacy</a><a href="delete.html">Delete data</a><a href="support.html">Support</a></div>
+    <div>© 2026 Innovators Generation · <a href="mailto:zub165@yahoo.com">zub165@yahoo.com</a></div>
+  </footer>
+</div>
+</body>
+</html>

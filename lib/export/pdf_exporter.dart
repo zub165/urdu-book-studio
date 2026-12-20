@@ -93,14 +93,15 @@ class PdfExporter extends BookExporter {
       fontFamily: book.isRtl ? 'Noto Nastaliq Urdu' : 'Noto Naskh Arabic',
     );
     var first = true;
-    for (final chapter in book.allChapters) {
+    for (var i = 0; i < book.allChapters.length; i++) {
+      final chapter = book.allChapters[i];
       if (!first) newPage();
       first = false;
-      write(chapter.title, base, book.isRtl,
+      write(displayChapterTitle(book, chapter, index: i), base, book.isRtl,
           sizeOverride: 20, alignment: BlockAlignment.center);
       for (final block in chapter.blocks) {
         write(
-          block.text,
+          exportBlockText(block),
           block.style,
           block.resolvedRtl(book.languageCode),
           alignment: block.alignment,

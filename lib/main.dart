@@ -1,39 +1,51 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/app_localizations.dart';
 import 'core/app_strings.dart';
 import 'library/library_screen.dart';
 import 'services/app_settings.dart';
+import 'web/web_paywall.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  ErrorWidget.builder = (details) => MaterialApp(
-        home: Scaffold(
-          backgroundColor: Colors.red.shade900,
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Something went wrong',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '${details.exception}',
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
+  if (!kIsWeb) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    ));
+  }
+  // Error panels replace a single failed subtree, so they must not create a
+  // nested MaterialApp or rely on an ambient Directionality.
+  ErrorWidget.builder = (details) => Material(
+        color: Colors.red.shade900,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Something went wrong',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  '${details.exception}',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ],
             ),
           ),
         ),
@@ -72,7 +84,9 @@ class UrduBookStudioApp extends StatelessWidget {
                   ? ThemeData(useMaterial3: true, colorSchemeSeed: seed, brightness: Brightness.dark)
                   : settings.themeData(systemBrightness),
               themeMode: settings.themeMode == AppThemeMode.sepia ? ThemeMode.light : settings.flutterThemeMode,
-              home: const LibraryScreen(),
+              home: kIsWeb
+                  ? const WebPaywallGate(child: LibraryScreen())
+                  : const LibraryScreen(),
             );
         },
       ),

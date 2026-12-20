@@ -56,12 +56,13 @@ class RtfExporter extends BookExporter {
     }
 
     final base = TextStyleData(fontFamily: book.isRtl ? 'Noto Nastaliq Urdu' : 'Roboto');
-        for (final chapter in book.allChapters) {
+        for (var i = 0; i < book.allChapters.length; i++) {
+      final chapter = book.allChapters[i];
       body.write('\\page\n');
-      para(chapter.title, BlockType.heading1, base, book.isRtl,
+      para(displayChapterTitle(book, chapter, index: i), BlockType.heading1, base, book.isRtl,
           alignment: BlockAlignment.center);
       for (final block in chapter.blocks) {
-        para(block.text, block.type, block.style, block.resolvedRtl(lang),
+        para(exportBlockText(block), block.type, block.style, block.resolvedRtl(lang),
             alignment: block.alignment);
       }
     }

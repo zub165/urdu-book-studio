@@ -145,6 +145,98 @@ TextStyleData defaultStyleFor(String languageCode) {
       : const TextStyleData();
 }
 
+enum BlockMediaKind { image, video, audio }
+
+/// An image, video or audio clip attached to a paragraph. Images and audio are
+/// stored as base64 so they survive JSON save/load on every platform; videos
+/// are stored as links because embedding playable video is not portable.
+class BlockMedia {
+  final BlockMediaKind kind;
+  final String? base64;
+  final String? url;
+  final String? fileName;
+  final String? mimeType;
+
+  const BlockMedia({
+    required this.kind,
+    this.base64,
+    this.url,
+    this.fileName,
+    this.mimeType,
+  });
+
+  factory BlockMedia.image({
+    required String base64,
+    String? fileName,
+    String? mimeType,
+  }) =>
+      BlockMedia(
+        kind: BlockMediaKind.image,
+        base64: base64,
+        fileName: fileName,
+        mimeType: mimeType ?? 'image/png',
+      );
+
+  factory BlockMedia.video(String url) => BlockMedia(
+        kind: BlockMediaKind.video,
+        url: url,
+        mimeType: 'text/html',
+      );
+
+  factory BlockMedia.audio({
+    String? base64,
+    String? url,
+    String? fileName,
+    String? mimeType,
+  }) =>
+      BlockMedia(
+        kind: BlockMediaKind.audio,
+        base64: base64,
+        url: url,
+        fileName: fileName,
+        mimeType: mimeType ?? 'audio/mpeg',
+      );
+
+  bool get isImage => kind == BlockMediaKind.image;
+  bool get isVideo => kind == BlockMediaKind.video;
+  bool get isAudio => kind == BlockMediaKind.audio;
+
+  String? get imageSource {
+    if (!isImage) return null;
+    return dataOrUrl('image/png');
+  }
+
+  String? get audioSource {
+    if (!isAudio) return null;
+    return dataOrUrl('audio/mpeg');
+  }
+
+  String? dataOrUrl(String fallbackMime) {
+    if (url != null && url!.isNotEmpty) return url;
+    if (base64 == null || base64!.isEmpty) return null;
+    return 'data:${mimeType ?? fallbackMime};base64,$base64';
+  }
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name,
+        'base64': base64,
+        'url': url,
+        'fileName': fileName,
+        'mimeType': mimeType,
+      };
+
+  factory BlockMedia.fromJson(Map<String, dynamic> j) => BlockMedia(
+        kind: BlockMediaKind.values.firstWhere(
+          (k) => k.name == j['kind'],
+          orElse: () => BlockMediaKind.image,
+        ),
+        base64: j['base64'] as String?,
+        url: j['url'] as String?,
+        fileName: j['fileName'] as String?,
+        mimeType: j['mimeType'] as String?,
+      );
+}
+
 /// One paragraph-level unit of content.
 class Block {
   final String id;
@@ -154,6 +246,7 @@ class Block {
   BlockAlignment alignment;
   double paragraphSpacing; // points before/after spacing in preview/export
   TextStyleData style;
+  BlockMedia? media;
 
   Block({
     String? id,
@@ -163,6 +256,7 @@ class Block {
     BlockAlignment? alignment,
     this.paragraphSpacing = 8,
     TextStyleData? style,
+    this.media,
   })  : id = id ?? const Uuid().v4(),
         alignment = alignment ??
             (type == BlockType.centered
@@ -174,6 +268,7 @@ class Block {
 
   Map<String, dynamic> toJson() => {
         'id': id, 'type': type.name, 'text': text, 'rtl': rtl, 'alignment': alignment.name, 'paragraphSpacing': paragraphSpacing, 'style': style.toJson(),
+        if (media != null) 'media': media!.toJson(),
       };
 
   factory Block.fromJson(Map<String, dynamic> j) => Block(
@@ -191,6 +286,9 @@ class Block {
               ),
         paragraphSpacing: (j['paragraphSpacing'] as num?)?.toDouble() ?? 8,
         style: TextStyleData.fromJson((j['style'] as Map<String, dynamic>?) ?? const {}),
+        media: j['media'] == null
+            ? null
+            : BlockMedia.fromJson(j['media'] as Map<String, dynamic>),
       );
 }
 
@@ -375,4 +473,30 @@ class Book {
         comments: (j['comments'] as List<dynamic>? ?? []).map((c) => BookComment.fromJson(c as Map<String, dynamic>)).toList(),
         snapshots: (j['snapshots'] as List<dynamic>? ?? []).map((s) => BookSnapshot.fromJson(s as Map<String, dynamic>)).toList(),
       );
+}
+
+/// A saved chapter title of "" or the book title is treated as unnamed. Show
+/// a readable numbered label instead of repeating the book title on every page.
+String displayChapterTitle(
+  Book book,
+  Chapter chapter, {
+  int? index,
+}) {
+  final raw = chapter.title.trim();
+  if (raw.isNotEmpty && raw != book.title.trim()) return raw;
+
+  final allIndex = index ?? book.allChapters.indexOf(chapter);
+  final mainIndex = book.chapters.indexOf(chapter);
+  if (mainIndex >= 0) {
+    final number = mainIndex + 1;
+    return book.isRtl ? 'باب ${toUrduDigits('$number')}' : 'Chapter $number';
+  }
+  if (book.frontMatter.contains(chapter)) {
+    return book.isRtl ? 'صفحۂ عنوان' : 'Title Page';
+  }
+  if (book.backMatter.contains(chapter)) {
+    return book.isRtl ? 'ضمیمہ ${toUrduDigits('${allIndex + 1}')}' : 'Appendix ${allIndex + 1}';
+  }
+  final number = allIndex < 0 ? 1 : allIndex + 1;
+  return book.isRtl ? 'باب ${toUrduDigits('$number')}' : 'Chapter $number';
 }

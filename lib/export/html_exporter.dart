@@ -28,7 +28,33 @@ String blockToHtml(Block b, String languageCode) {
   final dir = rtl ? 'rtl' : 'ltr';
   final align = b.alignment.resolved(rtl).cssValue;
   final style = '${cssForStyle(b.style)}text-align:$align;';
-  final inner = xmlEscape(b.text).replaceAll('\n', '<br/>');
+  final caption = xmlEscape(b.text).replaceAll('\n', '<br/>');
+  final media = b.media;
+  if (media != null) {
+    if (media.isImage) {
+      final src = media.imageSource;
+      if (src != null) {
+        final img = '<img src="${xmlEscape(src)}" alt="$caption" '
+            'style="max-width:100%;height:auto;"/>';
+        return '<figure dir="$dir" style="$style">$img'
+            '${caption.isEmpty ? '' : '<figcaption>$caption</figcaption>'}'
+            '</figure>';
+      }
+    } else if (media.isAudio) {
+      final src = media.audioSource;
+      if (src != null) {
+        final audio = '<audio controls src="${xmlEscape(src)}"></audio>';
+        return '<figure dir="$dir" style="$style">$audio'
+            '${caption.isEmpty ? '' : '<figcaption>$caption</figcaption>'}'
+            '</figure>';
+      }
+    } else {
+      final url = xmlEscape(media.url ?? '');
+      final link = '<a href="$url">▶ ${caption.isEmpty ? url : caption}</a>';
+      return '<figure dir="$dir" style="$style">$link</figure>';
+    }
+  }
+  final inner = caption;
   return '<$tag dir="$dir" style="$style">$inner</$tag>';
 }
 
@@ -54,10 +80,11 @@ String bookToHtml(Book book, {bool forWord = false}) {
         '</style>\n')
     ..write('</head>\n<body dir="$dir">\n');
   var first = true;
-  for (final chapter in book.allChapters) {
+  for (var i = 0; i < book.allChapters.length; i++) {
+    final chapter = book.allChapters[i];
     if (!first) buffer.write('<div style="page-break-before:always"></div>\n');
     first = false;
-    buffer.write('<section>\n<h1>${xmlEscape(chapter.title)}</h1>\n');
+    buffer.write('<section>\n<h1>${xmlEscape(displayChapterTitle(book, chapter, index: i))}</h1>\n');
     for (final block in chapter.blocks) {
       buffer.writeln(blockToHtml(block, lang));
     }

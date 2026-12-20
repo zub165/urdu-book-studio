@@ -1,5 +1,17 @@
 import 'package:flutter/material.dart';
 
+/// Public legal/support pages. Must match the Play Console and App Store
+/// Connect listing URLs.
+class LegalUrls {
+  static const base = 'https://zub165.github.io/urdu-book-studio';
+  static const home = '$base/';
+  static const privacy = '$base/privacy.html';
+  static const support = '$base/support.html';
+  static const delete = '$base/delete.html';
+  static const developerLegalName = 'Innovators Generation';
+  static const contactEmail = 'zub165@yahoo.com';
+}
+
 class LanguageOption {
   final String code;
   final String name;

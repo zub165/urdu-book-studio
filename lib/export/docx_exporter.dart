@@ -47,13 +47,14 @@ class DocxExporter extends BookExporter {
     final base = TextStyleData(fontFamily: rtl ? 'Noto Nastaliq Urdu' : 'Roboto');
     final body = StringBuffer();
     var first = true;
-    for (final chapter in book.allChapters) {
+    for (var i = 0; i < book.allChapters.length; i++) {
+      final chapter = book.allChapters[i];
       if (!first) body.write('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
       first = false;
-      body.write(_para(chapter.title, BlockType.heading1, base,
+      body.write(_para(displayChapterTitle(book, chapter, index: i), BlockType.heading1, base,
           rtl: rtl, lang: lang, alignment: BlockAlignment.center));
       for (final block in chapter.blocks) {
-        body.write(_para(block.text, block.type, block.style,
+        body.write(_para(exportBlockText(block), block.type, block.style,
             rtl: block.resolvedRtl(lang), lang: lang,
             alignment: block.alignment));
       }

@@ -8,7 +8,7 @@
 PRODUCT_NAME = urdu_book_studio
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.urdubookstudio.urduBookStudio
+PRODUCT_BUNDLE_IDENTIFIER = com.innovatorsgeneration.urdubookstudio
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.urdubookstudio. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Innovators Generation. All rights reserved.
